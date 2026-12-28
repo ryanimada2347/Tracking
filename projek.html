@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="id">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Projek | Tracker</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    <body>
+        <aside class="sidebar">
+            <header><h1>Tracker</h1></header>
+            <nav aria-label="Navigasi utama">
+                <a href="index.html">Materi</a>
+                <a href="roadmap.html">Roadmap</a>
+                <a href="progres.html">Progres Belajar</a>
+                <a href="skill.html">Skill</a>
+                <a href="projek.html">Projek</a>
+                <a href="perjalanan.html">Perjalanan Belajar</a>
+            </nav>
+        </aside>
+        <main>
+            <article>
+                <p class="eyebrow">Portofolio</p>
+                <h2>Projek Belajarku</h2>
+                <p>Catat projek yang ingin dibuat, target selesai, dan tautan hasilnya.</p>
+            </article>
+            <div class="project-layout">
+                <article>
+                    <h3 id="projectFormTitle">Tambah projek</h3>
+                    <form id="projectForm" class="project-form">
+                        <input type="hidden" id="projectId" />
+                        <label for="projectName">Nama projek</label>
+                        <input id="projectName" type="text" maxlength="60" placeholder="Contoh: Website portofolio" required />
+
+                        <label for="projectDescription">Deskripsi singkat</label>
+                        <textarea id="projectDescription" rows="3" maxlength="240" placeholder="Apa yang ingin kamu buat atau pelajari?"></textarea>
+
+                        <label for="projectDueDate">Target selesai</label>
+                        <input id="projectDueDate" type="date" />
+
+                        <label for="projectStatus">Status</label>
+                        <select id="projectStatus">
+                            <option value="planned">Belum dimulai</option>
+                            <option value="in-progress">Sedang dikerjakan</option>
+                            <option value="done">Selesai</option>
+                        </select>
+
+                        <label for="projectUrl">Tautan demo atau GitHub (opsional)</label>
+                        <input id="projectUrl" type="url" maxlength="300" placeholder="https://..." />
+
+                        <div class="project-form-actions">
+                            <button type="submit" id="projectSubmit">Tambah projek</button>
+                            <button type="button" id="cancelProjectEdit" hidden>Batal</button>
+                        </div>
+                    </form>
+                </article>
+                <article>
+                    <div class="section-heading">
+                        <h3>Daftar Projek</h3>
+                        <span class="status-badge" id="projectSummary">0 projek selesai</span>
+                    </div>
+                    <div class="project-list" id="projectList" aria-live="polite"></div>
+                </article>
+            </div>
+        </main>
+        <script src="script.js"></script>
+    </body>
+</html>

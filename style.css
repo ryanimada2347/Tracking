@@ -1,0 +1,493 @@
+body {
+    margin: 0;
+    background-color: #121212;
+    color: #f1f1f1;
+    font-family: "Inter", sans-serif;
+    display: flex;
+    min-height: 100vh;
+}
+
+main {
+    flex: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+.sidebar {
+    box-sizing: border-box;
+    flex: 0 0 240px;
+    min-height: 100vh;
+    padding: 24px 16px;
+    background-color: #1a1a1a;
+    border-right: 1px solid #303030;
+}
+
+.sidebar h1 {
+    margin: 0 0 28px;
+    padding: 0 12px;
+}
+
+nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+nav a {
+    padding: 11px 12px;
+    color: #c9c9c9;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+nav a:hover,
+nav a:focus-visible {
+    background-color: #2a2a2a;
+    color: #ffffff;
+}
+
+nav a[aria-current="page"] {
+    background-color: #2a2a2a;
+    color: #ffffff;
+}
+
+h1,
+h2,
+h3 {
+    color: #ffffff;
+}
+
+article {
+    margin-bottom: 20px;
+    padding: 16px;
+    background-color: #1e1e1e;
+    border-radius: 8px;
+}
+
+.page-header {
+    padding: 24px;
+}
+
+.eyebrow {
+    margin: 0 0 6px;
+    color: #8b9cff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+article h2 {
+    margin-top: 0;
+}
+
+.section-heading,
+.progress-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.section-heading h3 {
+    margin: 0;
+}
+
+.status-badge {
+    padding: 6px 10px;
+    border: 1px solid #5565a8;
+    border-radius: 999px;
+    color: #b9c3ff;
+    font-size: 12px;
+}
+
+.progress-row {
+    margin: 22px 0 8px;
+}
+
+.material-list {
+    display: grid;
+    gap: 16px;
+}
+
+.course-card {
+    padding: 14px;
+    border: 1px solid #343434;
+    border-radius: 8px;
+    background: #242424;
+}
+
+.course-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.course-heading h3 {
+    margin: 0;
+}
+
+.course-heading p {
+    margin: 8px 0 0;
+    color: #b7b7b7;
+}
+
+.course-progress-label {
+    color: #b9c3ff;
+    white-space: nowrap;
+}
+
+.course-card .progress-track {
+    margin-top: 16px;
+}
+
+.course-topic-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 16px 0;
+    padding: 0;
+    list-style: none;
+}
+
+.course-topic-list .check-row {
+    height: 100%;
+    box-sizing: border-box;
+}
+
+.course-resources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #343434;
+}
+
+.course-resources a {
+    color: #aeb9ff;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.course-resources a:hover,
+.course-resources a:focus-visible {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+.progress-track {
+    height: 10px;
+    overflow: hidden;
+    background: #343434;
+    border-radius: 999px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #6c7cff, #98a7ff);
+    border-radius: inherit;
+    transition: width 180ms ease;
+}
+
+.range-label,
+.textarea-label {
+    display: block;
+    margin: 18px 0 8px;
+    color: #c9c9c9;
+    font-size: 14px;
+}
+
+.roadmap-grid,
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.roadmap-card,
+.stat-card {
+    min-height: 120px;
+    box-sizing: border-box;
+    padding: 18px;
+    border: 1px solid #343434;
+    border-radius: 8px;
+    background: #242424;
+}
+
+.roadmap-card {
+    position: relative;
+    cursor: pointer;
+}
+
+.roadmap-card input {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    accent-color: #7d8cff;
+}
+
+.roadmap-card:has(input:checked) {
+    border-color: #5969ae;
+    background: #252936;
+}
+
+.roadmap-card span {
+    display: block;
+    color: #8b9cff;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.roadmap-card h3 {
+    margin: 12px 0 8px;
+}
+
+.roadmap-card p {
+    margin: 0;
+    color: #b7b7b7;
+}
+
+.stat-card {
+    display: flex;
+    min-height: 100px;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.stat-card strong {
+    color: #9faaff;
+    font-size: 32px;
+}
+
+.stat-card span {
+    margin-top: 6px;
+    color: #b7b7b7;
+}
+
+.editable-list {
+    display: grid;
+    gap: 8px;
+}
+
+.project-layout {
+    display: grid;
+    grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.2fr);
+    align-items: start;
+    gap: 16px;
+}
+
+.project-layout article {
+    min-width: 0;
+}
+
+.project-form {
+    display: grid;
+    gap: 8px;
+}
+
+.project-form label {
+    margin-top: 8px;
+    color: #c9c9c9;
+    font-size: 14px;
+}
+
+.project-form input:not([type="hidden"]),
+.project-form textarea,
+.project-form select {
+    box-sizing: border-box;
+    width: 100%;
+    border: 1px solid #3b3b3b;
+    border-radius: 6px;
+    outline: none;
+    background: #161616;
+    color: #f1f1f1;
+    padding: 11px 12px;
+    font: inherit;
+}
+
+.project-form input:focus,
+.project-form textarea:focus,
+.project-form select:focus {
+    border-color: #7d8cff;
+}
+
+.project-form textarea {
+    resize: vertical;
+}
+
+.project-form-actions,
+.project-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.project-form-actions {
+    margin-top: 12px;
+}
+
+.project-form-actions button,
+.project-actions button {
+    border: 1px solid #5969ae;
+    border-radius: 6px;
+    background: #5969ae;
+    color: #ffffff;
+    padding: 10px 14px;
+    cursor: pointer;
+    font: inherit;
+}
+
+.project-form-actions button[type="button"],
+.project-actions button[data-project-action="delete"] {
+    border-color: #6a3f3f;
+    background: #4a2929;
+}
+
+.project-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.project-card {
+    margin: 0;
+    padding: 14px;
+    border: 1px solid #343434;
+    border-radius: 8px;
+    background: #242424;
+}
+
+.project-card-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.project-card-heading h4 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 16px;
+}
+
+.project-status {
+    flex: 0 0 auto;
+    padding: 5px 8px;
+    border: 1px solid #505050;
+    border-radius: 999px;
+    color: #d0d0d0;
+    font-size: 12px;
+}
+
+.status-in-progress {
+    border-color: #5969ae;
+    color: #b9c3ff;
+}
+
+.status-done {
+    border-color: #3d7656;
+    color: #a7e0bd;
+}
+
+.project-description,
+.project-due-date {
+    margin: 12px 0 0;
+    color: #b7b7b7;
+    white-space: pre-wrap;
+}
+
+.project-card > a {
+    display: inline-block;
+    margin-top: 12px;
+    color: #aeb9ff;
+    text-decoration: none;
+}
+
+.project-card > a:hover,
+.project-card > a:focus-visible {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+.project-actions {
+    margin-top: 14px;
+}
+
+.empty-projects {
+    margin: 0;
+    color: #b7b7b7;
+}
+
+.check-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid #343434;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.check-row:has(input:checked) {
+    border-color: #5969ae;
+    background: #252936;
+}
+
+.check-row input {
+    accent-color: #7d8cff;
+}
+
+textarea {
+    box-sizing: border-box;
+    width: 100%;
+    resize: vertical;
+    border: 1px solid #3b3b3b;
+    border-radius: 8px;
+    outline: none;
+    background: #161616;
+    color: #f1f1f1;
+    padding: 14px;
+    font: inherit;
+}
+
+textarea:focus {
+    border-color: #7d8cff;
+}
+
+@media (max-width: 640px) {
+    body {
+        display: block;
+    }
+
+    .sidebar {
+        min-height: 0;
+        padding: 18px 16px;
+        border-right: 0;
+        border-bottom: 1px solid #303030;
+    }
+
+    .sidebar h1 {
+        margin-bottom: 16px;
+    }
+
+    nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    main {
+        padding: 20px;
+    }
+
+    .roadmap-grid,
+    .stats-grid,
+    .project-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .course-topic-list {
+        grid-template-columns: 1fr;
+    }
+}
