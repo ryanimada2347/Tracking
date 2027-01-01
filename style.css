@@ -337,7 +337,8 @@ article h2 {
 }
 
 .project-form-actions,
-.project-actions {
+.project-actions,
+.journey-entry-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
@@ -348,7 +349,8 @@ article h2 {
 }
 
 .project-form-actions button,
-.project-actions button {
+.project-actions button,
+.journey-entry-actions button {
     border: 1px solid #5969ae;
     border-radius: 6px;
     background: #5969ae;
@@ -359,7 +361,8 @@ article h2 {
 }
 
 .project-form-actions button[type="button"],
-.project-actions button[data-project-action="delete"] {
+.project-actions button[data-project-action="delete"],
+.journey-entry-actions button {
     border-color: #6a3f3f;
     background: #4a2929;
 }
@@ -473,6 +476,82 @@ textarea {
 
 textarea:focus {
     border-color: #7d8cff;
+}
+
+.journey-storage-note,
+.journey-message {
+    margin: 0;
+    color: #b7b7b7;
+    font-size: 13px;
+}
+
+.journey-message:empty {
+    display: none;
+}
+
+.journey-message.error {
+    color: #ffaaaa;
+}
+
+.journey-history {
+    display: grid;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.journey-entry {
+    margin: 0;
+    padding: 14px;
+    border: 1px solid #343434;
+    border-radius: 8px;
+    background: #242424;
+}
+
+.journey-entry-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.journey-entry time {
+    color: #b7b7b7;
+    font-size: 13px;
+}
+
+.journey-entry-note {
+    margin: 12px 0 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.journey-entry-link {
+    display: inline-block;
+    margin-top: 12px;
+    color: #aeb9ff;
+    overflow-wrap: anywhere;
+}
+
+.journey-attachments {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.journey-attachments img,
+.journey-attachments video {
+    box-sizing: border-box;
+    width: 100%;
+    max-height: 420px;
+    border: 1px solid #3b3b3b;
+    border-radius: 6px;
+    background: #161616;
+    object-fit: contain;
+}
+
+.journey-entry-actions {
+    margin-top: 0;
 }
 
 @media (max-width: 640px) {

@@ -428,10 +428,309 @@ if (roadmapSteps.length) {
 updateStats();
 
 const journeyNote = document.querySelector("#journeyNote");
-if (journeyNote) {
-    journeyNote.value = state.journeyNote || "";
-    journeyNote.addEventListener("input", () => {
-        state.journeyNote = journeyNote.value;
-        saveState(state);
+const journeyForm = document.querySelector("#journeyForm");
+
+if (journeyNote && journeyForm) {
+    const journeyLink = document.querySelector("#journeyLink");
+    const journeyFiles = document.querySelector("#journeyFiles");
+    const journeySubmit = document.querySelector("#journeySubmit");
+    const journeyMessage = document.querySelector("#journeyMessage");
+    const journeyCount = document.querySelector("#journeyCount");
+    const journeyHistory = document.querySelector("#journeyHistory");
+    let mediaDatabasePromise;
+    let journeyObjectUrls = [];
+    let journeyRenderVersion = 0;
+
+    function showJourneyMessage(message, isError = false) {
+        journeyMessage.textContent = message;
+        journeyMessage.classList.toggle("error", isError);
+    }
+
+    function getJourneyEntries() {
+        if (!Array.isArray(state.journeyEntries)) {
+            state.journeyEntries = [];
+        }
+        return state.journeyEntries;
+    }
+
+    function openMediaDatabase() {
+        if (!window.indexedDB) {
+            return Promise.reject(new Error("Browser ini tidak mendukung penyimpanan lampiran."));
+        }
+
+        if (!mediaDatabasePromise) {
+            mediaDatabasePromise = new Promise((resolve, reject) => {
+                const request = window.indexedDB.open("tracking-media", 1);
+                request.onupgradeneeded = () => {
+                    const database = request.result;
+                    if (!database.objectStoreNames.contains("attachments")) {
+                        database.createObjectStore("attachments", { keyPath: "id" });
+                    }
+                };
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error || new Error("Gagal membuka penyimpanan lampiran."));
+            });
+        }
+
+        return mediaDatabasePromise;
+    }
+
+    async function saveJourneyFile(file) {
+        const database = await openMediaDatabase();
+        const id = `attachment-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+
+        await new Promise((resolve, reject) => {
+            const transaction = database.transaction("attachments", "readwrite");
+            transaction.objectStore("attachments").put({ id, blob: file });
+            transaction.oncomplete = resolve;
+            transaction.onerror = () => reject(transaction.error || new Error(`Gagal menyimpan ${file.name}.`));
+            transaction.onabort = () => reject(transaction.error || new Error(`Penyimpanan ${file.name} dibatalkan.`));
+        });
+
+        return { id, name: file.name, type: file.type };
+    }
+
+    async function getJourneyFile(id) {
+        const database = await openMediaDatabase();
+        return new Promise((resolve, reject) => {
+            const transaction = database.transaction("attachments", "readonly");
+            const request = transaction.objectStore("attachments").get(id);
+            request.onsuccess = () => resolve(request.result || null);
+            request.onerror = () => reject(request.error || new Error("Gagal membaca lampiran."));
+        });
+    }
+
+    async function deleteJourneyFiles(attachments) {
+        if (!attachments.length) {
+            return;
+        }
+
+        const database = await openMediaDatabase();
+        await new Promise((resolve, reject) => {
+            const transaction = database.transaction("attachments", "readwrite");
+            attachments.forEach((attachment) => transaction.objectStore("attachments").delete(attachment.id));
+            transaction.oncomplete = resolve;
+            transaction.onerror = () => reject(transaction.error || new Error("Gagal menghapus lampiran."));
+            transaction.onabort = () => reject(transaction.error || new Error("Penghapusan lampiran dibatalkan."));
+        });
+    }
+
+    function revokeJourneyObjectUrls() {
+        journeyObjectUrls.forEach((url) => URL.revokeObjectURL(url));
+        journeyObjectUrls = [];
+    }
+
+    async function renderJourneyHistory() {
+        const renderVersion = ++journeyRenderVersion;
+        revokeJourneyObjectUrls();
+        const entries = [...getJourneyEntries()].sort((first, second) => (
+            (Date.parse(second.createdAt) || 0) - (Date.parse(first.createdAt) || 0)
+        ));
+
+        journeyCount.textContent = `${entries.length} catatan`;
+        if (!entries.length) {
+            journeyHistory.innerHTML = '<p class="empty-projects">Belum ada catatan. Tambahkan catatan pertamamu di atas.</p>';
+            return;
+        }
+
+        journeyHistory.innerHTML = entries.map((entry) => {
+            const date = entry.createdAt ? new Date(entry.createdAt) : null;
+            const dateLabel = date && !Number.isNaN(date.getTime())
+                ? new Intl.DateTimeFormat("id-ID", { dateStyle: "full", timeStyle: "short" }).format(date)
+                : "Catatan lama (tanggal tidak tercatat)";
+            const safeUrl = getSafeProjectUrl(entry.url);
+            const note = entry.text
+                ? `<p class="journey-entry-note">${escapeText(entry.text)}</p>`
+                : "";
+            const link = safeUrl
+                ? `<a class="journey-entry-link" href="${escapeText(safeUrl)}" target="_blank" rel="noopener noreferrer">Buka tautan bukti</a>`
+                : "";
+
+            return `
+                <article class="journey-entry" data-journey-entry="${escapeText(entry.id)}">
+                    <div class="journey-entry-header">
+                        <time${date && !Number.isNaN(date.getTime()) ? ` datetime="${escapeText(date.toISOString())}"` : ""}>${escapeText(dateLabel)}</time>
+                        <div class="journey-entry-actions">
+                            <button type="button" data-journey-delete>Hapus</button>
+                        </div>
+                    </div>
+                    ${note}
+                    ${link}
+                    <div class="journey-attachments"></div>
+                </article>
+            `;
+        }).join("");
+
+        const cards = [...journeyHistory.querySelectorAll("[data-journey-entry]")];
+        for (let index = 0; index < entries.length; index += 1) {
+            const entry = entries[index];
+            const attachmentContainer = cards[index].querySelector(".journey-attachments");
+            const attachments = Array.isArray(entry.attachments) ? entry.attachments : [];
+
+            for (const attachment of attachments) {
+                try {
+                    const storedFile = await getJourneyFile(attachment.id);
+                    if (renderVersion !== journeyRenderVersion) {
+                        return;
+                    }
+                    if (!storedFile || !storedFile.blob) {
+                        const missingFile = document.createElement("p");
+                        missingFile.className = "empty-projects";
+                        missingFile.textContent = `Lampiran tidak ditemukan: ${attachment.name}`;
+                        attachmentContainer.append(missingFile);
+                        continue;
+                    }
+
+                    const objectUrl = URL.createObjectURL(storedFile.blob);
+                    journeyObjectUrls.push(objectUrl);
+                    const media = attachment.type.startsWith("image/")
+                        ? document.createElement("img")
+                        : document.createElement("video");
+                    media.src = objectUrl;
+                    media.setAttribute("aria-label", attachment.name);
+
+                    if (media instanceof HTMLVideoElement) {
+                        media.controls = true;
+                        media.preload = "metadata";
+                    } else {
+                        media.alt = attachment.name;
+                        media.loading = "lazy";
+                    }
+                    attachmentContainer.append(media);
+                } catch (error) {
+                    if (renderVersion === journeyRenderVersion) {
+                        showJourneyMessage(`Gagal memuat lampiran: ${error.message}`, true);
+                    }
+                }
+            }
+        }
+    }
+
+    if (!state.journeyHistoryMigrated) {
+        const oldNote = typeof state.journeyNote === "string" ? state.journeyNote.trim() : "";
+        const entries = getJourneyEntries();
+        if (oldNote) {
+            entries.push({
+                id: "legacy-journey-note",
+                text: oldNote,
+                url: "",
+                attachments: [],
+                createdAt: null
+            });
+        }
+        state.journeyHistoryMigrated = true;
+        delete state.journeyNote;
+        try {
+            saveState(state);
+        } catch (error) {
+            showJourneyMessage(`Catatan lama belum bisa dipindahkan: ${error.message}`, true);
+        }
+    }
+
+    journeyForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const text = journeyNote.value.trim();
+        const urlValue = journeyLink.value.trim();
+        const safeUrl = getSafeProjectUrl(urlValue);
+        const files = [...journeyFiles.files];
+
+        if (urlValue && !safeUrl) {
+            journeyLink.setCustomValidity("Tautan harus menggunakan http:// atau https://.");
+            journeyLink.reportValidity();
+            return;
+        }
+        journeyLink.setCustomValidity("");
+
+        if (!text && !safeUrl && !files.length) {
+            showJourneyMessage("Isi catatan atau tambahkan tautan maupun foto/video terlebih dahulu.", true);
+            return;
+        }
+        if (files.some((file) => !file.type.startsWith("image/") && !file.type.startsWith("video/"))) {
+            showJourneyMessage("Lampiran hanya boleh berupa foto atau video.", true);
+            return;
+        }
+
+        journeySubmit.disabled = true;
+        showJourneyMessage("");
+        const savedAttachments = [];
+        const previousEntries = [...getJourneyEntries()];
+        let entrySaved = false;
+
+        try {
+            for (const file of files) {
+                savedAttachments.push(await saveJourneyFile(file));
+            }
+
+            const entry = {
+                id: `journey-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                text,
+                url: safeUrl || "",
+                attachments: savedAttachments,
+                createdAt: new Date().toISOString()
+            };
+            state.journeyEntries = [entry, ...previousEntries];
+
+            try {
+                saveState(state);
+                entrySaved = true;
+            } catch (error) {
+                state.journeyEntries = previousEntries;
+                throw error;
+            }
+
+            journeyForm.reset();
+            showJourneyMessage("Catatan berhasil disimpan.");
+            await renderJourneyHistory();
+        } catch (error) {
+            if (entrySaved) {
+                showJourneyMessage(`Catatan tersimpan, tetapi riwayat gagal diperbarui: ${error.message}`, true);
+            } else {
+                let message = `Gagal menyimpan catatan: ${error.message}`;
+                try {
+                    await deleteJourneyFiles(savedAttachments);
+                } catch (cleanupError) {
+                    message += ` Lampiran sementara gagal dibersihkan: ${cleanupError.message}`;
+                }
+                showJourneyMessage(message, true);
+            }
+        } finally {
+            journeySubmit.disabled = false;
+        }
     });
+
+    journeyLink.addEventListener("input", () => journeyLink.setCustomValidity(""));
+
+    journeyHistory.addEventListener("click", async (event) => {
+        const button = event.target.closest("[data-journey-delete]");
+        if (!button) {
+            return;
+        }
+
+        const card = button.closest("[data-journey-entry]");
+        const entries = getJourneyEntries();
+        const entry = entries.find((item) => item.id === card.dataset.journeyEntry);
+        if (!entry || !window.confirm("Hapus catatan ini beserta lampirannya?")) {
+            return;
+        }
+
+        const remainingEntries = entries.filter((item) => item.id !== entry.id);
+        state.journeyEntries = remainingEntries;
+        try {
+            saveState(state);
+        } catch (error) {
+            state.journeyEntries = entries;
+            showJourneyMessage(`Gagal menghapus catatan: ${error.message}`, true);
+            return;
+        }
+
+        try {
+            await deleteJourneyFiles(Array.isArray(entry.attachments) ? entry.attachments : []);
+            showJourneyMessage("Catatan berhasil dihapus.");
+        } catch (error) {
+            showJourneyMessage(`Catatan terhapus, tetapi lampiran gagal dibersihkan: ${error.message}`, true);
+        }
+        await renderJourneyHistory();
+    });
+
+    renderJourneyHistory();
 }

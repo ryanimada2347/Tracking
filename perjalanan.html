@@ -22,8 +22,30 @@
             <article>
                 <p class="eyebrow">Catatan</p>
                 <h2>Bukti dan Perjalanan Belajar</h2>
-                <label class="textarea-label" for="journeyNote">Catatan pencapaian dan kendala</label>
-                <textarea id="journeyNote" rows="8" placeholder="Tulis pencapaian, kendala, atau tautan bukti hasil belajar di sini..."></textarea>
+                <p>Simpan catatan sebagai riwayat, lalu lampirkan foto, video, atau tautan sebagai bukti belajar.</p>
+                <form id="journeyForm" class="project-form">
+                    <label for="journeyNote">Catatan pencapaian dan kendala</label>
+                    <textarea id="journeyNote" rows="5" maxlength="3000" placeholder="Apa yang kamu pelajari atau kendala yang ditemui?"></textarea>
+
+                    <label for="journeyLink">Tautan bukti (opsional)</label>
+                    <input id="journeyLink" type="url" maxlength="2048" placeholder="https://..." />
+
+                    <label for="journeyFiles">Foto atau video (opsional)</label>
+                    <input id="journeyFiles" type="file" accept="image/*,video/*" multiple />
+                    <p class="journey-storage-note">Foto dan video disimpan di browser pada perangkat ini, bukan di cloud.</p>
+
+                    <div class="project-form-actions">
+                        <button type="submit" id="journeySubmit">Simpan catatan</button>
+                    </div>
+                    <p id="journeyMessage" class="journey-message" role="status" aria-live="polite"></p>
+                </form>
+            </article>
+            <article>
+                <div class="section-heading">
+                    <h3>Riwayat catatan</h3>
+                    <span class="status-badge" id="journeyCount">0 catatan</span>
+                </div>
+                <div id="journeyHistory" class="journey-history" aria-live="polite"></div>
             </article>
         </main>
         <script src="script.js"></script>
